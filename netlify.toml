@@ -9,6 +9,36 @@
 [build.processing.html]
   pretty_urls = false
 
+# Route prerendue au build (scripts/prerender.mjs) : HTML statique propre à la page
+[[redirects]]
+  from = "/contenus"
+  to = "/contenus.html"
+  status = 200
+
+# Route prerendue au build (scripts/prerender.mjs) : HTML statique propre à la page
+[[redirects]]
+  from = "/conferences"
+  to = "/conferences.html"
+  status = 200
+
+# Route prerendue au build (scripts/prerender.mjs) : HTML statique propre à la page
+[[redirects]]
+  from = "/pratique"
+  to = "/pratique.html"
+  status = 200
+
+# Route prerendue au build (scripts/prerender.mjs) : HTML statique propre à la page
+[[redirects]]
+  from = "/archives"
+  to = "/archives.html"
+  status = 200
+
+# Route prerendue au build (scripts/prerender.mjs) : HTML statique propre à la page
+[[redirects]]
+  from = "/mentions"
+  to = "/mentions.html"
+  status = 200
+
 # SPA fallback - serve index.html for all routes (client-side routing)
 [[redirects]]
   from = "/*"

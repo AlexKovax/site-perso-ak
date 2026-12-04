@@ -1,47 +1,32 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { ROUTES, headFor, canonicalPath } from '../seo.js'
 
-const BASE_URL = 'https://www.alexiskovalenko.fr'
-const DEFAULT_TITLE = 'Alexis Kovalenko'
-const DEFAULT_DESCRIPTION = 'Créateur de contenu, conférencier et praticien du no-code et du vibe coding. Je crée du contenu, j\'écris et j\'accompagne ceux qui veulent créer des solutions numériques.'
+// Met à jour <title>, description, canonical et Open Graph lors de la navigation côté client.
+// Les mêmes valeurs sont écrites en statique dans le HTML de chaque route par scripts/prerender.mjs.
+export function useSEO({ title, description } = {}) {
+  const location = useLocation()
+
+  useEffect(() => {
+    const pathname = canonicalPath(location.pathname)
+    const route = ROUTES.find((r) => r.path === pathname) || { path: pathname, title, description }
+    const head = headFor(route)
+    const canonicalUrl = head.canonical
+
+    document.title = head.title
+    setMetaTag('meta[name="description"]', 'content', head.description)
+    setMetaTag('link[rel="canonical"]', 'href', canonicalUrl)
+    setMetaTag('meta[property="og:title"]', 'content', head.title)
+    setMetaTag('meta[property="og:description"]', 'content', head.description)
+    setMetaTag('meta[property="og:url"]', 'content', canonicalUrl)
+    setMetaTag('meta[name="twitter:title"]', 'content', head.title)
+    setMetaTag('meta[name="twitter:description"]', 'content', head.description)
+  }, [title, description, location.pathname])
+}
 
 function setMetaTag(selector, attribute, content) {
   let element = document.querySelector(selector)
   if (element) {
     element.setAttribute(attribute, content)
   }
-}
-
-export function useSEO({ title, description } = {}) {
-  const location = useLocation()
-
-  useEffect(() => {
-    const fullTitle = title ? `${title} | ${DEFAULT_TITLE}` : DEFAULT_TITLE
-    const fullDescription = description || DEFAULT_DESCRIPTION
-    const pathname = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname
-    const canonicalUrl = `${BASE_URL}${pathname}`
-
-    // Title
-    document.title = fullTitle
-
-    // Meta description
-    setMetaTag('meta[name="description"]', 'content', fullDescription)
-
-    // Canonical URL
-    setMetaTag('link[rel="canonical"]', 'href', canonicalUrl)
-
-    // Open Graph
-    setMetaTag('meta[property="og:title"]', 'content', fullTitle)
-    setMetaTag('meta[property="og:description"]', 'content', fullDescription)
-    setMetaTag('meta[property="og:url"]', 'content', canonicalUrl)
-
-    // Twitter Card
-    setMetaTag('meta[name="twitter:title"]', 'content', fullTitle)
-    setMetaTag('meta[name="twitter:description"]', 'content', fullDescription)
-
-    // Cleanup
-    return () => {
-      document.title = DEFAULT_TITLE
-    }
-  }, [title, description, location.pathname])
 }
